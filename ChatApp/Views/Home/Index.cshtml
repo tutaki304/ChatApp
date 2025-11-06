@@ -499,9 +499,9 @@
                         .build();
 
                     // === NHẬN TIN NHẮN REALTIME ===
-                    connection.on("ReceiveMessage", (user, message) => {
-                        debugLog(`📨 Received: ${user}: ${message}`);
-                        addMessage(user, message, user !== displayName);
+                    connection.on("ReceiveMessage", (user, message, messageId) => {
+                        debugLog(`📨 Received: ${user}: ${message} (ID: ${messageId})`);
+                        addMessage(user, message, user !== displayName, messageId);
                     });
 
                     // === BẮT ĐẦU KẾT NỐI SIGNALR ===
@@ -555,14 +555,14 @@
                             debugLog("✅ Sent!");
                             input.value = "";
                             
-                            // ✅ REMOVED: Optimistic update - SignalR sẽ tự động gửi lại qua ReceiveMessage
-                            // Không cần addMessage() ở đây vì SignalR broadcast sẽ gọi ReceiveMessage cho TẤT CẢ clients
+                            // ✅ NOTE: SignalR sẽ tự động gọi ReceiveMessage với messageId
+                            // Không cần reload ngay vì tin nhắn đã có messageId để tránh duplicate
                             
-                            // ✅ FIX: Reload tin nhắn sau 1.5s để đồng bộ với database (backup nếu SignalR miss)
-                            setTimeout(() => {
-                                debugLog("🔄 Reloading messages from server...");
-                                loadMessages();
-                            }, 1500);
+                            // ✅ OPTIONAL: Reload sau 3s để đảm bảo sync (có thể bỏ nếu không cần)
+                            // setTimeout(() => {
+                            //     debugLog("🔄 Reloading messages from server...");
+                            //     loadMessages();
+                            // }, 3000);
                         } catch (err) {
                             debugLog(`❌ Send error: ${err}`);
                             alert("Send failed: " + err);
@@ -579,8 +579,8 @@
                     });
 
                     // === HÀM HIỂN THỊ TIN NHẮN TRÊN GIAO DIỆN ===
-                    function addMessage(user, content, isReceived) {
-                        console.log(`addMessage called: user="${user}", content="${content}", isReceived=${isReceived}`);
+                    function addMessage(user, content, isReceived, messageId = null) {
+                        console.log(`addMessage called: user="${user}", content="${content}", isReceived=${isReceived}, messageId=${messageId}`);
                         const container = document.getElementById("messagesContainer");
                         if (!container) return;
 
@@ -589,17 +589,22 @@
                             container.innerHTML = "";
                         }
 
-                        // ✅ FIX: Kiểm tra duplicate - nếu tin nhắn đã tồn tại thì không thêm nữa
-                        const existingMessages = container.querySelectorAll('.message-bubble');
-                        for (let bubble of existingMessages) {
-                            if (bubble.textContent === content) {
-                                console.log(`⚠️ Message already exists: "${content}" - skipping duplicate`);
-                                return; // Đã có rồi, không thêm nữa
+                        // ✅ IMPROVED: Kiểm tra duplicate bằng messageId hoặc timestamp thay vì content
+                        if (messageId) {
+                            const existingMessage = container.querySelector(`[data-message-id="${messageId}"]`);
+                            if (existingMessage) {
+                                console.log(`⚠️ Message ID ${messageId} already exists - skipping duplicate`);
+                                return;
                             }
                         }
 
                         const messageDiv = document.createElement("div");
                         messageDiv.className = `message ${isReceived ? "received" : "sent"}`;
+                        
+                        // ✅ Thêm data attribute để track message ID
+                        if (messageId) {
+                            messageDiv.setAttribute('data-message-id', messageId);
+                        }
 
                         if (isReceived) {
                             const senderDiv = document.createElement("div");
@@ -658,11 +663,13 @@
                                 const senderName = m.SenderName || m.senderName || "Unknown";
                                 const content = m.Content || m.content || "";
                                 const senderId = m.SenderId || m.senderId;
+                                const messageId = m.MessageId || m.messageId;
                                 const isReceived = senderId !== userId;
                                 
-                                // ✅ IMPROVED: Tạo trực tiếp DOM thay vì dùng addMessage để tránh duplicate check
+                                // ✅ IMPROVED: Tạo trực tiếp DOM với messageId để track
                                 const messageDiv = document.createElement("div");
                                 messageDiv.className = `message ${isReceived ? "received" : "sent"}`;
+                                messageDiv.setAttribute('data-message-id', messageId);
 
                                 if (isReceived) {
                                     const senderDiv = document.createElement("div");

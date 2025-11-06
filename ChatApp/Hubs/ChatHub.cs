@@ -93,9 +93,9 @@ namespace ChatApp.Hubs
                 await _context.SaveChangesAsync();
                 _logger.LogInformation("RecentChats updated");
 
-                // Gửi message đến tất cả client trong group này
-                await Clients.Group(roomId).SendAsync("ReceiveMessage", user, message);
-                _logger.LogInformation($"Message sent to group {roomId}");
+                // Gửi message đến tất cả client trong group này với messageId
+                await Clients.Group(roomId).SendAsync("ReceiveMessage", user, message, newMessage.MessageId);
+                _logger.LogInformation($"Message sent to group {roomId} with MessageId={newMessage.MessageId}");
             }
             catch (Exception ex)
             {
