@@ -1,0 +1,182 @@
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Room - Simple Chat</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .user-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        #messagesList {
+            border: none;
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .message-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .message-user {
+            font-weight: 600;
+            color: #667eea;
+            margin-right: 8px;
+        }
+        .message-content {
+            color: #333;
+        }
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        .form-control {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div>
+                <h2>Chat Room</h2>
+                <div class="user-info">Welcome, @ViewBag.DisplayName</div>
+            </div>
+            <a href="/Account/Logout" class="btn btn-secondary">Logout</a>
+        </div>
+
+        <!-- Display messages list -->
+        <div id="messagesList"></div>
+
+        <!-- Input form -->
+        <div class="chat-input-container">
+            <input type="text" id="messageInput" placeholder="Type your message..." class="form-control" />
+            <button id="sendButton" class="btn btn-primary">Send</button>
+        </div>
+    </div>
+
+    <!-- Load SignalR library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        // Get user info from ViewBag
+        const displayName = "@ViewBag.DisplayName";
+        
+        // Create connection to ChatHub
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        // Receive message from server
+        connection.on("ReceiveMessage", (user, message) => {
+            const messageDiv = document.createElement("div");
+            messageDiv.className = "message-item";
+            messageDiv.innerHTML = `<span class="message-user">${user}:</span><span class="message-content">${message}</span>`;
+            document.getElementById("messagesList").appendChild(messageDiv);
+            
+            // Auto scroll to bottom
+            const messagesList = document.getElementById("messagesList");
+            messagesList.scrollTop = messagesList.scrollHeight;
+        });
+
+        // Start connection
+        connection.start()
+            .then(() => {
+                console.log("Connected to SignalR");
+                // Join room "1" when connection successful
+                return connection.invoke("JoinRoom", "1");
+            })
+            .catch(err => console.error(err));
+
+        // Send message when clicking Send button
+        document.getElementById("sendButton").addEventListener("click", async () => {
+            const message = document.getElementById("messageInput").value;
+            if (message.trim() === "") return;
+            
+            // Call SendMessage on server (roomId = "1", user = displayName)
+            await connection.invoke("SendMessage", "1", displayName, message);
+            
+            // Clear input
+            document.getElementById("messageInput").value = "";
+        });
+
+        // Send message when pressing Enter
+        document.getElementById("messageInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                document.getElementById("sendButton").click();
+            }
+        });
+    </script>
+</body>
+</html>

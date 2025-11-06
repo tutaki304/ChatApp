@@ -1,0 +1,724 @@
+﻿@using ChatApp.Models
+@using ChatApp.Models.ViewModels
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@{
+    // === CẤU HÌNH TRANG ===
+    ViewData["Title"] = "Chats";
+    Layout = null; // Tắt layout mặc định để dùng HTML tự thiết kế
+    
+    // === LẤY DỮ LIỆU TỪ VIEWBAG ===
+    var recentChats = ViewBag.RecentChats as List<RecentChatViewModel> ?? new List<RecentChatViewModel>(); // Danh sách chat gần đây
+    var searchResults = ViewBag.SearchResults as List<User> ?? new List<User>(); // Kết quả tìm kiếm user
+    var searchQuery = ViewBag.SearchQuery as string ?? ""; // Từ khóa tìm kiếm
+    var currentUserId = ViewBag.CurrentUserId as int? ?? 0; // ID user hiện tại
+    var selectedRoomId = ViewBag.SelectedRoomId as int?; // ID phòng chat đang mở
+    var selectedChat = ViewBag.SelectedChat as RecentChatViewModel; // Thông tin chat đang mở
+    var displayName = ViewBag.DisplayName as string ?? ""; // Tên hiển thị user
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Messenger - Simple Chat</title>
+    <style>
+        /* === CSS RESET === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* === LAYOUT CHÍNH === */
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .messenger-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* === SIDEBAR BÊN TRÁI (DANH SÁCH CHAT) === */
+        .sidebar {
+            width: 360px;
+            min-width: 360px;
+            border-right: 1px solid #e4e6eb;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        .sidebar-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #050505;
+            margin-bottom: 12px;
+        }
+        
+        /* === HỘP TÌM KIẾM === */
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 38px;
+            border: none;
+            border-radius: 20px;
+            background: #f0f2f5;
+            font-size: 15px;
+            outline: none;
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #65676b;
+        }
+        
+        /* === DANH SÁCH CHAT === */
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+            color: inherit;
+            border: none;
+            width: 100%;
+            text-align: left;
+            background: none;
+        }
+        .chat-item:hover, .chat-item.active {
+            background: #f0f2f5;
+        }
+        
+        /* === AVATAR (ẢNH ĐẠI DIỆN) === */
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+        
+        /* === THÔNG TIN CHAT (TÊN + TIN NHẮN CUỐI) === */
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .chat-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #050505;
+            margin-bottom: 2px;
+        }
+        .chat-message {
+            font-size: 13px;
+            color: #65676b;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* === NÚT LOGOUT === */
+        .logout-btn {
+            background: #f02849;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+        
+        /* === KHU VỰC CHAT CHÍNH (BÊN PHẢI) === */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            min-width: 0;
+            position: relative;
+        }
+        
+        /* === HEADER CHAT (HIỂN THỊ TÊN NGƯỜI CHAT) === */
+        .chat-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+        }
+        .chat-header h2 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        
+        /* === TRẠNG THÁI KẾT NỐI SIGNALR === */
+        .connection-status {
+            font-size: 12px;
+            color: #65676b;
+        }
+        .connection-status.connected {
+            color: #31a24c; /* Màu xanh khi kết nối */
+        }
+        .connection-status.disconnected {
+            color: #f02849; /* Màu đỏ khi mất kết nối */
+        }
+        
+        /* === KHU VỰC HIỂN THỊ TIN NHẮN === */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #fff;
+            min-height: 0;
+        }
+        
+        /* === STYLING TIN NHẮN === */
+        .message {
+            display: flex;
+            margin-bottom: 8px;
+            align-items: flex-end;
+        }
+        .message.sent {
+            justify-content: flex-end; /* Tin nhắn của mình nằm bên phải */
+        }
+        .message-bubble {
+            max-width: 60%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .message.received .message-bubble {
+            background: #f0f2f5; /* Tin nhắn nhận được - màu xám */
+            color: #050505;
+        }
+        .message.sent .message-bubble {
+            background: #0084ff; /* Tin nhắn gửi đi - màu xanh */
+            color: #fff;
+        }
+        .message-sender {
+            font-size: 12px;
+            color: #65676b;
+            margin-bottom: 4px;
+            margin-left: 12px;
+        }
+        
+        /* === Ô NHẬP TIN NHẮN === */
+        .input-container {
+            padding: 12px 16px;
+            background: #fff;
+            border-top: 1px solid #e4e6eb;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+            min-height: 60px;
+        }
+        .input-container input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #e4e6eb;
+            border-radius: 20px;
+            background: #f0f2f5;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-container input:focus {
+            background: #fff;
+            border-color: #0084ff;
+        }
+        
+        /* === NÚT GỬI TIN NHẮN === */
+        .send-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #0084ff;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+        .send-button:hover:not(:disabled) {
+            background: #0073e6;
+        }
+        .send-button:disabled {
+            background: #e4e6eb;
+            cursor: not-allowed;
+        }
+        
+        /* === TRẠNG THÁI TRỐNG (CHƯA CHỌN CHAT) === */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #65676b;
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        /* === PANEL DEBUG (ẨN MẶC ĐỊNH) === */
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: monospace;
+            max-width: 400px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 9999;
+        }
+        .debug-info.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="messenger-container">
+        <!-- ===================================== -->
+        <!-- SIDEBAR BÊN TRÁI - DANH SÁCH CHAT     -->
+        <!-- ===================================== -->
+        <div class="sidebar">
+            <!-- HEADER: TIÊU ĐỀ + NÚT LOGOUT -->
+            <div class="sidebar-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h1>Chats</h1>
+                    <a href="/Account/Logout" class="logout-btn">Logout</a>
+                </div>
+                
+                <!-- FORM TÌM KIẾM USER -->
+                <form method="get" action="/Home/Index">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" 
+                               name="searchQuery" 
+                               placeholder="Search on Messenger" 
+                               value="@searchQuery"
+                               autocomplete="off" />
+                    </div>
+                </form>
+            </div>
+
+            <!-- DANH SÁCH CHAT -->
+            <div class="chat-list">
+                @if (!string.IsNullOrEmpty(searchQuery) && searchResults.Any())
+                {
+                    <!-- NẾU ĐANG TÌM KIẾM: HIỂN THỊ KẾT QUẢ TÌM KIẾM -->
+                    @foreach (var user in searchResults)
+                    {
+                        <form method="post" action="/Home/StartChat" style="margin: 0;">
+                            <input type="hidden" name="otherUserId" value="@user.UserId" />
+                            <button type="submit" class="chat-item">
+                                <div class="avatar">@user.DisplayName.Substring(0, 1).ToUpper()</div>
+                                <div class="chat-info">
+                                    <div class="chat-name">@user.DisplayName</div>
+                                    <div class="chat-message">@user.PhoneNumber</div>
+                                </div>
+                            </button>
+                        </form>
+                    }
+                }
+                else if (recentChats.Any())
+                {
+                    <!-- NẾU KHÔNG TÌM KIẾM: HIỂN THỊ CHAT GẦN ĐÂY -->
+                    @foreach (var chat in recentChats)
+                    {
+                        <a href="/Home/Index?selectedRoomId=@chat.ChatRoomId" 
+                           class="chat-item @(selectedRoomId == chat.ChatRoomId ? "active" : "")">
+                            <div class="avatar">@chat.OtherUserDisplayName.Substring(0, 1).ToUpper()</div>
+                            <div class="chat-info">
+                                <div class="chat-name">@chat.OtherUserDisplayName</div>
+                                <div class="chat-message">@chat.LastMessage</div>
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <!-- NẾU CHƯA CÓ CHAT NÀO -->
+                    <div class="empty-state">
+                        <h3>No conversations yet</h3>
+                        <p>Search for friends to start chatting</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ===================================== -->
+        <!-- KHU VỰC CHAT CHÍNH (BÊN PHẢI)        -->
+        <!-- ===================================== -->
+        <div class="chat-area">
+            @if (selectedChat != null && selectedRoomId.HasValue)
+            {
+                <!-- NẾU ĐÃ CHỌN CHAT: HIỂN THỊ GIAO DIỆN CHAT -->
+                
+                <!-- HEADER: TÊN NGƯỜI CHAT + TRẠNG THÁI KẾT NỐI -->
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="avatar">@selectedChat.OtherUserDisplayName.Substring(0, 1).ToUpper()</div>
+                        <div>
+                            <h2>@selectedChat.OtherUserDisplayName</h2>
+                            <div class="connection-status disconnected" id="connectionStatus">Connecting...</div>
+                        </div>
+                    </div>
+                    <!-- NÚT REFRESH THỦ CÔNG -->
+                    <button onclick="loadMessages()" 
+                            style="padding: 6px 12px; border-radius: 8px; border: 1px solid #e4e6eb; background: white; cursor: pointer; font-size: 14px;" 
+                            title="Refresh messages">
+                        🔄
+                    </button>
+                </div>
+
+                <!-- VÙNG HIỂN THỊ TIN NHẮN -->
+                <div class="messages-container" id="messagesContainer">
+                    <div style="text-align: center; color: #999; padding: 20px;">
+                        Loading messages...
+                    </div>
+                </div>
+
+                <!-- Ô NHẬP TIN NHẮN + NÚT GỬI -->
+                <div class="input-container" style="display: flex !important; position: sticky !important; bottom: 0 !important; background: white !important;">
+                    <input type="text" 
+                           id="messageInput" 
+                           placeholder="Aa" 
+                           autocomplete="off"
+                           style="display: block !important; visibility: visible !important;" />
+                    <button id="sendButton" class="send-button" title="Send" style="display: flex !important; visibility: visible !important;">➤</button>
+                </div>
+
+                <!-- PANEL DEBUG (HIỆN KHI NHẤN CTRL+SHIFT+D) -->
+                <div class="debug-info" id="debugInfo">
+                    <div><strong>DEBUG MODE (Ctrl+Shift+D to toggle)</strong></div>
+                    <div>Room: @selectedRoomId</div>
+                    <div>User: @displayName</div>
+                    <div>UserId: @currentUserId</div>
+                    <hr style="margin: 5px 0;"/>
+                    <div id="debugContent"></div>
+                </div>
+
+                <!-- ===================================== -->
+                <!-- JAVASCRIPT - XỬ LÝ CHAT REALTIME      -->
+                <!-- ===================================== -->
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+                <script>
+                    // === KHỞI TẠO BIẾN TỪ SERVER ===
+                    // ✅ FIX: Đảm bảo roomId luôn là số hợp lệ hoặc null
+                    const roomId = @(selectedRoomId.HasValue ? selectedRoomId.Value.ToString() : "null");
+                    const displayName = @Html.Raw(JsonSerializer.Serialize(displayName));
+                    const userId = @currentUserId;
+
+                    console.log("=== CHAT INITIALIZED ===");
+                    console.log("Room ID:", roomId, "Type:", typeof roomId);
+                    console.log("Display Name:", displayName);
+                    console.log("User ID:", userId);
+
+                    // ✅ FIX: Chỉ load tin nhắn nếu roomId là số hợp lệ
+                    if (roomId && roomId !== null && roomId > 0) {
+                        console.log("✅ Valid room ID detected, loading messages...");
+                        loadMessages();
+                    } else {
+                        console.warn("⚠️ No valid room selected — skipping message load.");
+                    }
+
+                    // === BẬT DEBUG MODE (Ctrl+Shift+D) ===
+                    let debugMode = false;
+                    const debugLog = (msg) => {
+                        console.log(msg);
+                        if (debugMode) {
+                            const debugContent = document.getElementById("debugContent");
+                            const time = new Date().toLocaleTimeString();
+                            debugContent.innerHTML = `<div>${time}: ${msg}</div>` + debugContent.innerHTML;
+                        }
+                    };
+                    document.addEventListener("keydown", (e) => {
+                        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+                            debugMode = !debugMode;
+                            document.getElementById("debugInfo").classList.toggle("show");
+                        }
+                    });
+
+                    // === TẠO KẾT NỐI SIGNALR ===
+                    const connection = new signalR.HubConnectionBuilder()
+                        .withUrl("/chatHub")
+                        .configureLogging(signalR.LogLevel.Information)
+                        .withAutomaticReconnect()
+                        .build();
+
+                    // === NHẬN TIN NHẮN REALTIME ===
+                    connection.on("ReceiveMessage", (user, message) => {
+                        debugLog(`📨 Received: ${user}: ${message}`);
+                        addMessage(user, message, user !== displayName);
+                    });
+
+                    // === BẮT ĐẦU KẾT NỐI SIGNALR ===
+                    async function startConnection() {
+                        try {
+                            debugLog("🔌 Connecting to SignalR...");
+                            await connection.start();
+                            debugLog("✅ Connected!");
+
+                            document.getElementById("connectionStatus").textContent = "Connected";
+                            document.getElementById("connectionStatus").classList.remove("disconnected");
+                            document.getElementById("connectionStatus").classList.add("connected");
+
+                            // ✅ FIX: Kiểm tra roomId hợp lệ trước khi join
+                            if (roomId && roomId !== null && roomId > 0) {
+                                debugLog(`🚪 Joining room ${roomId}...`);
+                                await connection.invoke("JoinRoom", roomId.toString());
+                                debugLog("✅ Joined room!");
+                            }
+                        } catch (err) {
+                            debugLog(`❌ Connection error: ${err}`);
+                            setTimeout(startConnection, 5000);
+                        }
+                    }
+
+                    connection.onclose(() => {
+                        debugLog("❌ Connection closed");
+                        document.getElementById("connectionStatus").textContent = "Disconnected";
+                        document.getElementById("connectionStatus").classList.remove("connected");
+                        document.getElementById("connectionStatus").classList.add("disconnected");
+                        setTimeout(startConnection, 5000);
+                    });
+
+                    // === HÀM GỬI TIN NHẮN ===
+                    async function sendMessage() {
+                        const input = document.getElementById("messageInput");
+                        const message = input.value.trim();
+                        if (message === "") return;
+
+                        // ✅ FIX: Kiểm tra roomId trước khi gửi
+                        if (!roomId || roomId === null || roomId <= 0) {
+                            alert("Error: No room selected");
+                            return;
+                        }
+
+                        debugLog(`📤 Sending: ${message}`);
+
+                        try {
+                            // ✅ FIX: Gửi roomId dưới dạng string
+                            await connection.invoke("SendMessage", roomId.toString(), displayName, message);
+                            debugLog("✅ Sent!");
+                            input.value = "";
+                            
+                            // ✅ REMOVED: Optimistic update - SignalR sẽ tự động gửi lại qua ReceiveMessage
+                            // Không cần addMessage() ở đây vì SignalR broadcast sẽ gọi ReceiveMessage cho TẤT CẢ clients
+                            
+                            // ✅ FIX: Reload tin nhắn sau 1.5s để đồng bộ với database (backup nếu SignalR miss)
+                            setTimeout(() => {
+                                debugLog("🔄 Reloading messages from server...");
+                                loadMessages();
+                            }, 1500);
+                        } catch (err) {
+                            debugLog(`❌ Send error: ${err}`);
+                            alert("Send failed: " + err);
+                        }
+                    }
+
+                    // === GẮN SỰ KIỆN GỬI ===
+                    document.getElementById("sendButton").addEventListener("click", sendMessage);
+                    document.getElementById("messageInput").addEventListener("keypress", (e) => {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            sendMessage();
+                        }
+                    });
+
+                    // === HÀM HIỂN THỊ TIN NHẮN TRÊN GIAO DIỆN ===
+                    function addMessage(user, content, isReceived) {
+                        console.log(`addMessage called: user="${user}", content="${content}", isReceived=${isReceived}`);
+                        const container = document.getElementById("messagesContainer");
+                        if (!container) return;
+
+                        // Nếu vẫn đang "Loading..." thì xóa
+                        if (container.children.length === 1 && container.children[0].textContent.includes("Loading")) {
+                            container.innerHTML = "";
+                        }
+
+                        // ✅ FIX: Kiểm tra duplicate - nếu tin nhắn đã tồn tại thì không thêm nữa
+                        const existingMessages = container.querySelectorAll('.message-bubble');
+                        for (let bubble of existingMessages) {
+                            if (bubble.textContent === content) {
+                                console.log(`⚠️ Message already exists: "${content}" - skipping duplicate`);
+                                return; // Đã có rồi, không thêm nữa
+                            }
+                        }
+
+                        const messageDiv = document.createElement("div");
+                        messageDiv.className = `message ${isReceived ? "received" : "sent"}`;
+
+                        if (isReceived) {
+                            const senderDiv = document.createElement("div");
+                            senderDiv.className = "message-sender";
+                            senderDiv.textContent = user;
+                            messageDiv.appendChild(senderDiv);
+                        }
+
+                        const bubbleDiv = document.createElement("div");
+                        bubbleDiv.className = "message-bubble";
+                        bubbleDiv.textContent = content;
+                        messageDiv.appendChild(bubbleDiv);
+
+                        container.appendChild(messageDiv);
+                        container.scrollTop = container.scrollHeight;
+                    }
+
+                    // === HÀM LOAD LỊCH SỬ ===
+                    async function loadMessages() {
+                        // ✅ FIX: Kiểm tra roomId hợp lệ trước khi load
+                        if (!roomId || roomId === null || roomId <= 0) {
+                            console.warn("⚠️ loadMessages: Invalid roomId", roomId);
+                            return;
+                        }
+
+                        console.log("📥 Loading messages for room:", roomId);
+                        const container = document.getElementById("messagesContainer");
+                        
+                        // ✅ IMPROVED: Không clear container nếu đã có messages (tránh flicker)
+                        const hasMessages = container.children.length > 0 && 
+                                          !container.children[0].textContent.includes("Loading");
+                        
+                        if (!hasMessages) {
+                            container.innerHTML = '<div style="color:#999;text-align:center;padding:20px;">Loading...</div>';
+                        }
+                        
+                        try {
+                            // ✅ FIX: Đảm bảo URL đúng với roomId
+                            const res = await fetch(`/Chat/GetMessages/${roomId}`);
+                            console.log("Response status:", res.status);
+                            
+                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                            
+                            const messages = await res.json();
+                            console.log("Received messages:", messages);
+                            
+                            // ✅ IMPROVED: Clear container trước khi vẽ lại để tránh duplicate
+                            container.innerHTML = "";
+
+                            if (!messages || messages.length === 0) {
+                                container.innerHTML = '<div style="text-align:center;color:#999;padding:20px;">No messages yet. Start chatting!</div>';
+                                return;
+                            }
+
+                            messages.forEach(m => {
+                                const senderName = m.SenderName || m.senderName || "Unknown";
+                                const content = m.Content || m.content || "";
+                                const senderId = m.SenderId || m.senderId;
+                                const isReceived = senderId !== userId;
+                                
+                                // ✅ IMPROVED: Tạo trực tiếp DOM thay vì dùng addMessage để tránh duplicate check
+                                const messageDiv = document.createElement("div");
+                                messageDiv.className = `message ${isReceived ? "received" : "sent"}`;
+
+                                if (isReceived) {
+                                    const senderDiv = document.createElement("div");
+                                    senderDiv.className = "message-sender";
+                                    senderDiv.textContent = senderName;
+                                    messageDiv.appendChild(senderDiv);
+                                }
+
+                                const bubbleDiv = document.createElement("div");
+                                bubbleDiv.className = "message-bubble";
+                                bubbleDiv.textContent = content;
+                                messageDiv.appendChild(bubbleDiv);
+
+                                container.appendChild(messageDiv);
+                            });
+
+                            container.scrollTop = container.scrollHeight;
+                            console.log(`✅ Rendered ${messages.length} messages`);
+                        } catch (err) {
+                            console.error("❌ Load error:", err);
+                            container.innerHTML = `
+                                <div style="color:#f02849;text-align:center;padding:20px;">
+                                    <strong>Error loading messages</strong><br/>
+                                    ${err.message}<br/>
+                                    <button onclick="loadMessages()" style="margin-top:10px;padding:8px 16px;border-radius:8px;border:none;background:#0084ff;color:white;cursor:pointer;">
+                                        Retry
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    // === KHỞI TẠO KẾT NỐI ===
+                    startConnection();
+                </script>
+            }
+            else
+            {
+                <!-- NẾU CHƯA CHỌN CHAT: HIỂN THỊ MÀN HÌNH TRỐNG -->
+                <div class="empty-state">
+                    <div class="empty-state-icon">💬</div>
+                    <h2>Select a conversation</h2>
+                    <p>Choose a chat from the left to start messaging</p>
+                    
+                    <!-- THÔNG TIN DEBUG -->
+                    <div style="margin-top: 20px; padding: 20px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; font-size: 12px; font-family: monospace;">
+                        <strong>DEBUG:</strong><br/>
+                        selectedRoomId: @selectedRoomId<br/>
+                        selectedChat: @(selectedChat != null ? "NOT NULL" : "NULL")<br/>
+                        displayName: @displayName<br/>
+                        currentUserId: @currentUserId<br/>
+                        recentChats.Count: @recentChats.Count
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</body>
+</html>

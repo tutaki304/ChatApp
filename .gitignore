@@ -1,0 +1,205 @@
+# Visual Studio temporary files, build results
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Visual Studio cache files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio profiler
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+# ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Mono auto generated files
+mono_crash.*
+
+# Windows image file caches
+Thumbs.db
+ehthumbs.db
+
+# Folder config file
+Desktop.ini
+
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# VS Code directories
+.vscode/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*~
+
+# Mac
+.DS_Store
+
+# Database files (IMPORTANT: Don't commit your local database)
+*.mdf
+*.ldf
+*.db
+*.sqlite
+
+# Connection strings (SECURITY: Protect sensitive data)
+# appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Migration files (Optional - depending on team preference)
+# Migrations/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Entity Framework
+*.edmx.diagram
+*.edmx.sql
+
+# Node modules (if using npm)
+node_modules/
+
+# Package manager lock files
+package-lock.json
+yarn.lock
+
+# Compiled output
+dist/
+tmp/
+out-tsc/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# IDE - IntelliJ
+.idea/
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Publish profiles
+PublishProfiles/
+*.pubxml
+*.pubxml.user
+
+# Azure deployment files
+.azure/
+
+# Backup files
+*.bak
+*.backup
+
+# SQL Server files
+*.mdf
+*.ldf
+
+# Generated files
+Generated Files/
+
+# Test coverage
+coverage/
+*.coverage
+*.coveragexml
+
+# BenchmarkDotNet artifacts
+BenchmarkDotNet.Artifacts/
+
+# .NET CLI tools
+.dotnet/
+
+# JetBrains Rider cache
+.idea/
+*.sln.iml
