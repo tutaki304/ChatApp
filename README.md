@@ -1,73 +1,71 @@
-# ?? Simple Chat Application
+﻿# 💬 Simple Chat Application
 
 ![.NET](https://img.shields.io/badge/.NET-8.0-blue)
 ![SignalR](https://img.shields.io/badge/SignalR-Real--time-green)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Database-red)
 
-?ng d?ng chat real-time ??n gi?n ???c x�y d?ng b?ng ASP.NET Core 8.0, SignalR v� Entity Framework Core.
+Ứng dụng chat real-time đơn giản được xây dựng bằng ASP.NET Core 8.0, SignalR và Entity Framework Core.
 
 ---
 
-## ?? M?c L?c
-- [T?ng Quan](#-t?ng-quan)
-- [T�nh N?ng](#-t�nh-n?ng)
-- [C�ng Ngh? S? D?ng](#-c�ng-ngh?-s?-d?ng)
-- [C?u Tr�c D? �n](#-c?u-tr�c-d?-�n)
+## 📋 Mục Lục
+- [Tổng Quan](#-tổng-quan)
+- [Tính Năng](#-tính-năng)
+- [Công Nghệ Sử Dụng](#-công-nghệ-sử-dụng)
+- [Cấu Trúc Dự Án](#-cấu-trúc-dự-án)
 - [Database Schema](#-database-schema)
-- [C�c B??c Th?c Hi?n D? �n](#-c�c-b??c-th?c-hi?n-d?-�n)
-- [H??ng D?n C�i ??t](#-h??ng-d?n-c�i-??t)
-- [C�c V?n ?? ?� Gi?i Quy?t](#-c�c-v?n-??-?�-gi?i-quy?t)
+- [Hướng Dẫn Cài Đặt](#-hướng-dẫn-cài-đặt)
+- [Các Vấn Đề Đã Giải Quyết](#-các-vấn-đề-đã-giải-quyết)
 - [API Endpoints](#-api-endpoints)
-- [Screenshots](#-screenshots)
 
 ---
 
-## ?? T?ng Quan
+## 🎯 Tổng Quan
 
-Simple Chat Application l� m?t ?ng d?ng nh?n tin real-time cho ph�p ng??i d�ng:
-- ??ng k� v� ??ng nh?p t�i kho?n
-- T�m ki?m v� b?t ??u chat v?i ng??i d�ng kh�c
-- G?i v� nh?n tin nh?n real-time qua SignalR
-- Xem l?ch s? tin nh?n t? database
-- Qu?n l� danh s�ch chat g?n ?�y
-
----
-
-## ? T�nh N?ng
-
-### ?? **Authentication & Authorization**
-- ? ??ng k� t�i kho?n v?i username, password, display name, phone number
-- ? ??ng nh?p v?i session-based authentication
-- ? Logout v� qu?n l� session
-- ? Password hashing b?ng SHA-256
-
-### ?? **Chat Features**
-- ? Real-time messaging qua SignalR WebSocket
-- ? T?o ph�ng chat 1-1 t? ??ng
-- ? Hi?n th? tr?ng th�i k?t n?i (Connected/Disconnected)
-- ? Load l?ch s? tin nh?n t? database
-- ? Duplicate message detection
-- ? Auto-scroll khi c� tin nh?n m?i
-- ? Ph�n bi?t tin nh?n g?i/nh?n (m�u s?c kh�c nhau)
-
-### ?? **Search & Navigation**
-- ? T�m ki?m user theo display name, username, phone number
-- ? Danh s�ch chat g?n ?�y (Recent Chats)
-- ? Highlight chat ?ang ???c ch?n
-
-### ?? **UI/UX**
-- ? Giao di?n gi?ng Facebook Messenger
-- ? Responsive design
-- ? Avatar v?i ch? c�i ??u t�n
-- ? Smooth animations v� transitions
-- ? Debug mode (Ctrl+Shift+D)
+Simple Chat Application là một ứng dụng nhắn tin real-time cho phép người dùng:
+- Đăng ký và đăng nhập tài khoản
+- Tìm kiếm và bắt đầu chat với người dùng khác
+- Gửi và nhận tin nhắn real-time qua SignalR
+- Xem lịch sử tin nhắn từ database
+- Quản lý danh sách chat gần đây
 
 ---
 
-## ??? C�ng Ngh? S? D?ng
+## ✨ Tính Năng
+
+### 🔐 **Authentication & Authorization**
+- ✅ Đăng ký tài khoản với username, password, display name, phone number
+- ✅ Đăng nhập với session-based authentication
+- ✅ Logout và quản lý session
+- ✅ Password hashing bằng SHA-256
+
+### 💬 **Chat Features**
+- ✅ Real-time messaging qua SignalR WebSocket
+- ✅ Tạo phòng chat 1-1 tự động
+- ✅ Hiển thị trạng thái kết nối (Connected/Disconnected)
+- ✅ Load lịch sử tin nhắn từ database
+- ✅ Duplicate message detection
+- ✅ Auto-scroll khi có tin nhắn mới
+- ✅ Phân biệt tin nhắn gửi/nhận (màu sắc khác nhau)
+
+### 🔍 **Search & Navigation**
+- ✅ Tìm kiếm user theo display name, username, phone number
+- ✅ Danh sách chat gần đây (Recent Chats)
+- ✅ Highlight chat đang được chọn
+
+### 🎨 **UI/UX**
+- ✅ Giao diện giống Facebook Messenger
+- ✅ Responsive design
+- ✅ Avatar với chữ cái đầu tên
+- ✅ Smooth animations và transitions
+- ✅ Debug mode (Ctrl+Shift+D)
+
+---
+
+## 🛠️ Công Nghệ Sử Dụng
 
 ### **Backend**
-| C�ng ngh? | Phi�n b?n | M?c ?�ch |
+| Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
 | ASP.NET Core | 8.0 | Web Framework |
 | Entity Framework Core | 9.0.10 | ORM cho database |
@@ -76,812 +74,115 @@ Simple Chat Application l� m?t ?ng d?ng nh?n tin real-time cho ph�p ng??i d�ng:
 | log4net | 3.2.0 | Logging framework |
 
 ### **Frontend**
-| C�ng ngh? | Phi�n b?n | M?c ?�ch |
+| Công nghệ | Phiên bản | Mục đích |
 |-----------|-----------|----------|
 | Razor Pages | .NET 8 | Server-side rendering |
 | SignalR Client | 7.0.5 | WebSocket client |
 | Vanilla JavaScript | ES6+ | Client-side logic |
 | CSS3 | - | Styling |
 
-### **Authentication**
-- Cookie-based authentication
-- Session management
-- SHA-256 password hashing
-
 ---
 
-## ?? C?u Tr�c D? �n
+## 📁 Cấu Trúc Dự Án
 
 ```
 ChatApp/
-?
-??? ?? Controllers/              # MVC Controllers
-?   ??? AccountController.cs     # X? l� ??ng k�/??ng nh?p
-?   ??? HomeController.cs        # Trang ch? v� chat list
-?   ??? ChatController.cs        # API l?y tin nh?n
-?
-??? ?? Models/                   # Data Models
-?   ??? User.cs                  # Model ng??i d�ng
-?   ??? ChatRoom.cs              # Model ph�ng chat
-?   ??? Message.cs               # Model tin nh?n
-?   ??? RoomMember.cs            # Model th�nh vi�n ph�ng
-?   ??? RecentChat.cs            # Model chat g?n ?�y
-?   ??? ViewModels/
-?       ??? RecentChatViewModel.cs
-?
-??? ?? Hubs/                     # SignalR Hubs
-?   ??? ChatHub.cs               # Hub x? l� real-time messaging
-?
-??? ?? Data/                     # Database Context
-?   ??? ChatAppContext.cs        # EF Core DbContext
-?
-??? ?? Views/                    # Razor Views
-?   ??? Account/
-?   ?   ??? Login.cshtml         # Trang ??ng nh?p
-?   ?   ??? Register.cshtml      # Trang ??ng k�
-?   ??? Home/
-?   ?   ??? Index.cshtml         # Trang chat ch�nh
-?   ??? Shared/
-?       ??? _Layout.cshtml       # Layout chung
-?       ??? Error.cshtml         # Trang l?i
-?
-??? ?? Migrations/               # EF Core Migrations
-?   ??? ...
-?
-??? ?? Scripts/                  # SQL Scripts
-?   ??? CheckDatabase.sql        # Script ki?m tra database
-?
-??? Program.cs                   # Entry point & DI configuration
-??? appsettings.json            # Configuration file
-??? log4net.config              # Logging configuration
-??? README.md                   # Documentation (file n�y)
+│
+├── 📂 Controllers/              # MVC Controllers
+│   ├── AccountController.cs     # Xử lý đăng ký/đăng nhập
+│   ├── HomeController.cs        # Trang chủ và chat list
+│   └── ChatController.cs        # API lấy tin nhắn
+│
+├── 📂 Models/                   # Data Models
+│   ├── User.cs                  # Model người dùng
+│   ├── ChatRoom.cs              # Model phòng chat
+│   ├── Message.cs               # Model tin nhắn
+│   ├── RoomMember.cs            # Model thành viên phòng
+│   ├── RecentChat.cs            # Model chat gần đây
+│   └── ViewModels/
+│       └── RecentChatViewModel.cs
+│
+├── 📂 Hubs/                     # SignalR Hubs
+│   └── ChatHub.cs               # Hub xử lý real-time messaging
+│
+├── 📂 Data/                     # Database Context
+│   └── ChatAppContext.cs        # EF Core DbContext
+│
+├── 📂 Views/                    # Razor Views
+│   ├── Account/
+│   │   ├── Login.cshtml         # Trang đăng nhập
+│   │   └── Register.cshtml      # Trang đăng ký
+│   ├── Home/
+│   │   └── Index.cshtml         # Trang chat chính
+│   └── Shared/
+│       ├── _Layout.cshtml       # Layout chung
+│       └── Error.cshtml         # Trang lỗi
+│
+├── Program.cs                   # Entry point
+├── appsettings.json            # Configuration
+└── README.md                   # Documentation
 ```
 
 ---
 
-## ??? Database Schema
+## 🗄️ Database Schema
 
-### **ERD (Entity Relationship Diagram)**
+### **Tables**
 
-```
-???????????????         ????????????????         ???????????????
-?   Users     ?         ?  ChatRooms   ?         ?  Messages   ?
-???????????????         ????????????????         ???????????????
-? UserId (PK) ??????    ? ChatRoomId PK?    ????? MessageId PK?
-? Username    ?    ?    ? RoomName     ?    ?   ? ChatRoomId FK?
-? PasswordHash?    ?    ? IsGroup      ?    ?   ? SenderId FK ?
-? DisplayName ?    ?    ? CreatedAt    ?    ?   ? Content     ?
-? PhoneNumber ?    ?    ????????????????    ?   ? SentAt      ?
-? CreatedAt   ?    ?            ?            ?   ???????????????
-???????????????    ?            ?            ?
-                   ?    ????????????????    ?
-                   ????>? RoomMembers  ?<????
-                        ????????????????
-                        ? RoomMemberId ?
-                        ? ChatRoomId FK?
-                        ? UserId FK    ?
-                        ? JoinedAt     ?
-                        ????????????????
-                                ?
-                        ????????????????
-                        ? RecentChats  ?
-                        ????????????????
-                        ? Id (PK)      ?
-                        ? UserId FK    ?
-                        ? ChatRoomId FK?
-                        ? LastMessageId?
-                        ? LastUpdated  ?
-                        ????????????????
-```
-
-### **B?ng Chi Ti?t**
-
-#### **1. Users** - B?ng ng??i d�ng
+#### **1. Users** - Bảng người dùng
 | Column | Type | Description |
 |--------|------|-------------|
-| UserId | int (PK) | ID ng??i d�ng (auto-increment) |
-| Username | nvarchar(100) | T�n ??ng nh?p (unique) |
-| PasswordHash | nvarchar(max) | Password ?� hash (SHA-256) |
-| DisplayName | nvarchar(200) | T�n hi?n th? |
-| PhoneNumber | nvarchar(20) | S? ?i?n tho?i (unique) |
-| CreatedAt | datetime2 | Th?i gian t?o t�i kho?n |
+| UserId | int (PK) | ID người dùng (auto-increment) |
+| Username | nvarchar(100) | Tên đăng nhập (unique) |
+| PasswordHash | nvarchar(max) | Password đã hash (SHA-256) |
+| DisplayName | nvarchar(200) | Tên hiển thị |
+| PhoneNumber | nvarchar(20) | Số điện thoại (unique) |
+| CreatedAt | datetime2 | Thời gian tạo tài khoản |
 
-#### **2. ChatRooms** - B?ng ph�ng chat
+#### **2. ChatRooms** - Bảng phòng chat
 | Column | Type | Description |
 |--------|------|-------------|
-| ChatRoomId | int (PK) | ID ph�ng chat |
-| RoomName | nvarchar(200) | T�n ph�ng |
-| IsGroup | bit | Ph�ng nh�m hay 1-1 |
-| CreatedAt | datetime2 | Th?i gian t?o |
+| ChatRoomId | int (PK) | ID phòng chat |
+| RoomName | nvarchar(200) | Tên phòng |
+| IsGroup | bit | Phòng nhóm hay 1-1 |
+| CreatedAt | datetime2 | Thời gian tạo |
 
-#### **3. Messages** - B?ng tin nh?n
+#### **3. Messages** - Bảng tin nhắn
 | Column | Type | Description |
 |--------|------|-------------|
-| MessageId | int (PK) | ID tin nh?n |
-| ChatRoomId | int (FK) | ID ph�ng chat |
-| SenderId | int (FK) | ID ng??i g?i |
-| Content | nvarchar(max) | N?i dung tin nh?n |
-| SentAt | datetime2 | Th?i gian g?i |
-
-#### **4. RoomMembers** - B?ng th�nh vi�n ph�ng
-| Column | Type | Description |
-|--------|------|-------------|
-| RoomMemberId | int (PK) | ID th�nh vi�n |
-| ChatRoomId | int (FK) | ID ph�ng chat |
-| UserId | int (FK) | ID ng??i d�ng |
-| JoinedAt | datetime2 | Th?i gian tham gia |
-
-#### **5. RecentChats** - B?ng chat g?n ?�y
-| Column | Type | Description |
-|--------|------|-------------|
-| Id | int (PK) | ID record |
-| UserId | int (FK) | ID ng??i d�ng |
-| ChatRoomId | int (FK) | ID ph�ng chat |
-| LastMessageId | int (FK, nullable) | ID tin nh?n cu?i |
-| LastUpdated | datetime2 | Th?i gian c?p nh?t |
+| MessageId | int (PK) | ID tin nhắn |
+| ChatRoomId | int (FK) | ID phòng chat |
+| SenderId | int (FK) | ID người gửi |
+| Content | nvarchar(max) | Nội dung tin nhắn |
+| SentAt | datetime2 | Thời gian gửi |
 
 ---
 
-## ?? C�c B??c Th?c Hi?n D? �n
+## 💻 Hướng Dẫn Cài Đặt
 
-### **GIAI ?O?N 1: SETUP PROJECT (Ng�y 1)**
+### **Yêu Cầu Hệ Thống**
+- .NET 8.0 SDK
+- SQL Server (Express hoặc Developer)
+- Visual Studio 2022 hoặc VS Code
+- Trình duyệt hỗ trợ WebSocket (Chrome, Edge, Firefox)
 
-#### **B??c 1: T?o Project**
+### **Các Bước Cài Đặt**
+
+#### **1. Clone repository**
 ```bash
-# T?o project ASP.NET Core MVC
-dotnet new mvc -n ChatApp
+git clone https://github.com/tutaki304/ChatApp.git
 cd ChatApp
 ```
 
-#### **B??c 2: C�i ??t NuGet Packages**
+#### **2. Cấu hình Database Connection String**
+
+Copy file example và cập nhật connection string:
 ```bash
-# Entity Framework Core cho SQL Server
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 9.0.10
-dotnet add package Microsoft.EntityFrameworkCore.Tools --version 9.0.10
-
-# SignalR cho real-time chat
-dotnet add package Microsoft.AspNetCore.SignalR --version 1.2.0
-
-# Authentication
-dotnet add package Microsoft.AspNetCore.Authentication.Cookies --version 2.3.0
-
-# Logging
-dotnet add package log4net --version 3.2.0
+cd ChatApp
+cp appsettings.Example.json appsettings.json
 ```
 
-#### **B??c 3: T?o Database Models**
-
-**Models/User.cs:**
-```csharp
-public class User
-{
-    public int UserId { get; set; }
-    public string Username { get; set; }
-    public string PasswordHash { get; set; }
-    public string DisplayName { get; set; }
-    public string PhoneNumber { get; set; }
-    public DateTime CreatedAt { get; set; }
-}
-```
-
-**Models/ChatRoom.cs:**
-```csharp
-public class ChatRoom
-{
-    public int ChatRoomId { get; set; }
-    public string RoomName { get; set; }
-    public bool IsGroup { get; set; }
-    public DateTime CreatedAt { get; set; }
-}
-```
-
-**Models/Message.cs:**
-```csharp
-public class Message
-{
-    public int MessageId { get; set; }
-    public int ChatRoomId { get; set; }
-    public int SenderId { get; set; }
-    public string Content { get; set; }
-    public DateTime SentAt { get; set; }
-}
-```
-
-**Models/RoomMember.cs:**
-```csharp
-public class RoomMember
-{
-    public int RoomMemberId { get; set; }
-    public int ChatRoomId { get; set; }
-    public int UserId { get; set; }
-    public DateTime JoinedAt { get; set; }
-}
-```
-
-**Models/RecentChat.cs:**
-```csharp
-public class RecentChat
-{
-    public int Id { get; set; }
-    public int UserId { get; set; }
-    public int ChatRoomId { get; set; }
-    public int? LastMessageId { get; set; }
-    public DateTime LastUpdated { get; set; }
-}
-```
-
----
-
-### **GIAI ?O?N 2: SETUP DATABASE (Ng�y 1-2)**
-
-#### **B??c 4: T?o DbContext**
-
-**Data/ChatAppContext.cs:**
-```csharp
-public class ChatAppContext : DbContext
-{
-    public ChatAppContext(DbContextOptions<ChatAppContext> options)
-        : base(options) { }
-
-    public DbSet<User> Users { get; set; }
-    public DbSet<ChatRoom> ChatRooms { get; set; }
-    public DbSet<Message> Messages { get; set; }
-    public DbSet<RoomMember> RoomMembers { get; set; }
-    public DbSet<RecentChat> RecentChats { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        // Configure primary keys
-        modelBuilder.Entity<User>().HasKey(u => u.UserId);
-        modelBuilder.Entity<ChatRoom>().HasKey(c => c.ChatRoomId);
-        modelBuilder.Entity<Message>().HasKey(m => m.MessageId);
-        modelBuilder.Entity<RoomMember>().HasKey(r => r.RoomMemberId);
-        modelBuilder.Entity<RecentChat>().HasKey(r => r.Id);
-
-        // Configure unique constraints
-        modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
-        modelBuilder.Entity<User>().HasIndex(u => u.PhoneNumber).IsUnique();
-    }
-}
-```
-
-#### **B??c 5: C?u H�nh Connection String**
-
-**appsettings.json:**
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=YOUR_SERVER;Database=SimpleChatApp;Trusted_Connection=True;TrustServerCertificate=True;"
-  }
-}
-```
-
-#### **B??c 6: Configure Services trong Program.cs**
-
-**Program.cs:**
-```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-// Add DbContext
-builder.Services.AddDbContext<ChatAppContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Add Session
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
-// Add MVC
-builder.Services.AddControllersWithViews();
-
-// Add SignalR
-builder.Services.AddSignalR();
-
-// Add Authentication
-builder.Services.AddAuthentication("Cookies")
-    .AddCookie("Cookies", options =>
-    {
-        options.LoginPath = "/Account/Login";
-    });
-
-var app = builder.Build();
-
-// Configure middleware
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseRouting();
-app.UseSession();
-app.UseAuthorization();
-
-// Map SignalR Hub
-app.MapHub<ChatHub>("/chatHub");
-
-// Map default route
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
-app.Run();
-```
-
-#### **B??c 7: T?o Migration v� Update Database**
-```bash
-# T?o migration
-dotnet ef migrations add InitialCreate
-
-# Update database
-dotnet ef database update
-```
-
----
-
-### **GIAI ?O?N 3: X�Y D?NG AUTHENTICATION (Ng�y 2-3)**
-
-#### **B??c 8: T?o AccountController**
-
-**Controllers/AccountController.cs:**
-```csharp
-public class AccountController : Controller
-{
-    private readonly ChatAppContext _context;
-
-    public AccountController(ChatAppContext context)
-    {
-        _context = context;
-    }
-
-    [HttpGet]
-    public IActionResult Register() => View();
-
-    [HttpPost]
-    public IActionResult Register(User model)
-    {
-        // Validate input
-        if (string.IsNullOrEmpty(model.Username) || 
-            string.IsNullOrEmpty(model.Password))
-        {
-            ModelState.AddModelError("", "Username and password required");
-            return View();
-        }
-
-        // Check if username exists
-        if (_context.Users.Any(u => u.Username == model.Username))
-        {
-            ModelState.AddModelError("", "Username already exists");
-            return View();
-        }
-
-        // Hash password
-        var hash = ComputeSha256Hash(model.Password);
-
-        // Create user
-        var user = new User
-        {
-            Username = model.Username,
-            PasswordHash = hash,
-            DisplayName = model.DisplayName,
-            PhoneNumber = model.PhoneNumber,
-            CreatedAt = DateTime.Now
-        };
-
-        _context.Users.Add(user);
-        _context.SaveChanges();
-
-        return RedirectToAction("Login");
-    }
-
-    [HttpGet]
-    public IActionResult Login() => View();
-
-    [HttpPost]
-    public IActionResult Login(string username, string password)
-    {
-        var hash = ComputeSha256Hash(password);
-        var user = _context.Users
-            .FirstOrDefault(u => u.Username == username && u.PasswordHash == hash);
-
-        if (user == null)
-        {
-            ModelState.AddModelError("", "Invalid credentials");
-            return View();
-        }
-
-        // Set session
-        HttpContext.Session.SetInt32("UserId", user.UserId);
-        HttpContext.Session.SetString("DisplayName", user.DisplayName);
-
-        return RedirectToAction("Index", "Home");
-    }
-
-    public IActionResult Logout()
-    {
-        HttpContext.Session.Clear();
-        return RedirectToAction("Login");
-    }
-
-    private string ComputeSha256Hash(string rawData)
-    {
-        using (SHA256 sha256Hash = SHA256.Create())
-        {
-            byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(rawData));
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                builder.Append(bytes[i].ToString("x2"));
-            }
-            return builder.ToString();
-        }
-    }
-}
-```
-
-#### **B??c 9: T?o Views cho Register/Login**
-
-**Views/Account/Register.cshtml:**
-```html
-<form method="post">
-    <input type="text" name="Username" placeholder="Username" required />
-    <input type="password" name="Password" placeholder="Password" required />
-    <input type="text" name="DisplayName" placeholder="Display Name" required />
-    <input type="text" name="PhoneNumber" placeholder="Phone" required />
-    <button type="submit">Register</button>
-</form>
-```
-
-**Views/Account/Login.cshtml:**
-```html
-<form method="post">
-    <input type="text" name="username" placeholder="Username" required />
-    <input type="password" name="password" placeholder="Password" required />
-    <button type="submit">Login</button>
-</form>
-```
-
----
-
-### **GIAI ?O?N 4: X�Y D?NG CHAT FEATURES (Ng�y 3-5)**
-
-#### **B??c 10: T?o HomeController**
-
-**Controllers/HomeController.cs:**
-```csharp
-public class HomeController : Controller
-{
-    private readonly ChatAppContext _context;
-
-    public HomeController(ChatAppContext context)
-    {
-        _context = context;
-    }
-
-    public IActionResult Index(string searchQuery, int? selectedRoomId)
-    {
-        var userId = HttpContext.Session.GetInt32("UserId");
-        if (userId == null)
-            return RedirectToAction("Login", "Account");
-
-        // Get recent chats
-        var recentChats = GetRecentChats(userId.Value);
-
-        // Search users
-        List<User> searchResults = new List<User>();
-        if (!string.IsNullOrWhiteSpace(searchQuery))
-        {
-            searchResults = _context.Users
-                .Where(u => u.UserId != userId.Value && 
-                           (u.DisplayName.Contains(searchQuery) || 
-                            u.PhoneNumber.Contains(searchQuery)))
-                .Take(10)
-                .ToList();
-        }
-
-        // Get selected chat
-        RecentChatViewModel selectedChat = null;
-        if (selectedRoomId.HasValue)
-        {
-            selectedChat = recentChats.FirstOrDefault(rc => 
-                rc.ChatRoomId == selectedRoomId.Value);
-        }
-
-        ViewBag.RecentChats = recentChats;
-        ViewBag.SearchResults = searchResults;
-        ViewBag.SearchQuery = searchQuery;
-        ViewBag.CurrentUserId = userId;
-        ViewBag.SelectedRoomId = selectedRoomId;
-        ViewBag.SelectedChat = selectedChat;
-        ViewBag.DisplayName = HttpContext.Session.GetString("DisplayName");
-
-        return View();
-    }
-
-    [HttpPost]
-    public IActionResult StartChat(int otherUserId)
-    {
-        var userId = HttpContext.Session.GetInt32("UserId");
-        if (userId == null)
-            return RedirectToAction("Login", "Account");
-
-        // Check if chat room exists
-        var existingRoom = (from cr in _context.ChatRooms
-                           join rm1 in _context.RoomMembers on cr.ChatRoomId equals rm1.ChatRoomId
-                           join rm2 in _context.RoomMembers on cr.ChatRoomId equals rm2.ChatRoomId
-                           where !cr.IsGroup && 
-                                 rm1.UserId == userId.Value && 
-                                 rm2.UserId == otherUserId
-                           select cr.ChatRoomId)
-                           .FirstOrDefault();
-
-        if (existingRoom != 0)
-            return RedirectToAction("Index", "Home", new { selectedRoomId = existingRoom });
-
-        // Create new chat room
-        var otherUser = _context.Users.Find(otherUserId);
-        var chatRoom = new ChatRoom
-        {
-            RoomName = $"{otherUser.DisplayName}",
-            IsGroup = false,
-            CreatedAt = DateTime.Now
-        };
-
-        _context.ChatRooms.Add(chatRoom);
-        _context.SaveChanges();
-
-        // Add members
-        _context.RoomMembers.Add(new RoomMember
-        {
-            ChatRoomId = chatRoom.ChatRoomId,
-            UserId = userId.Value,
-            JoinedAt = DateTime.Now
-        });
-
-        _context.RoomMembers.Add(new RoomMember
-        {
-            ChatRoomId = chatRoom.ChatRoomId,
-            UserId = otherUserId,
-            JoinedAt = DateTime.Now
-        });
-
-        // Create recent chats
-        _context.RecentChats.Add(new RecentChat
-        {
-            UserId = userId.Value,
-            ChatRoomId = chatRoom.ChatRoomId,
-            LastUpdated = DateTime.Now
-        });
-
-        _context.RecentChats.Add(new RecentChat
-        {
-            UserId = otherUserId,
-            ChatRoomId = chatRoom.ChatRoomId,
-            LastUpdated = DateTime.Now
-        });
-
-        _context.SaveChanges();
-
-        return RedirectToAction("Index", "Home", new { selectedRoomId = chatRoom.ChatRoomId });
-    }
-}
-```
-
-#### **B??c 11: T?o ChatHub (SignalR)**
-
-**Hubs/ChatHub.cs:**
-```csharp
-public class ChatHub : Hub
-{
-    private readonly ChatAppContext _context;
-    private readonly ILogger<ChatHub> _logger;
-
-    public ChatHub(ChatAppContext context, ILogger<ChatHub> logger)
-    {
-        _context = context;
-        _logger = logger;
-    }
-
-    public async Task SendMessage(string roomId, string user, string message)
-    {
-        try
-        {
-            if (!int.TryParse(roomId, out int chatRoomId))
-                return;
-
-            // Get sender
-            var sender = await _context.Users
-                .FirstOrDefaultAsync(u => u.DisplayName == user || u.Username == user);
-            
-            if (sender == null)
-                return;
-
-            // Save message
-            var newMessage = new Message
-            {
-                ChatRoomId = chatRoomId,
-                SenderId = sender.UserId,
-                Content = message,
-                SentAt = DateTime.Now
-            };
-
-            _context.Messages.Add(newMessage);
-            await _context.SaveChangesAsync();
-
-            // Update RecentChats
-            var roomMembers = await _context.RoomMembers
-                .Where(rm => rm.ChatRoomId == chatRoomId)
-                .ToListAsync();
-
-            foreach (var member in roomMembers)
-            {
-                var recentChat = await _context.RecentChats
-                    .FirstOrDefaultAsync(rc => rc.UserId == member.UserId && 
-                                              rc.ChatRoomId == chatRoomId);
-
-                if (recentChat != null)
-                {
-                    recentChat.LastMessageId = newMessage.MessageId;
-                    recentChat.LastUpdated = DateTime.Now;
-                }
-            }
-
-            await _context.SaveChangesAsync();
-
-            // Broadcast to group
-            await Clients.Group(roomId).SendAsync("ReceiveMessage", user, message);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in SendMessage");
-        }
-    }
-
-    public async Task JoinRoom(string roomId)
-    {
-        await Groups.AddToGroupAsync(Context.ConnectionId, roomId);
-    }
-
-    public async Task LeaveRoom(string roomId)
-    {
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, roomId);
-    }
-}
-```
-
-#### **B??c 12: T?o ChatController API**
-
-**Controllers/ChatController.cs:**
-```csharp
-public class ChatController : Controller
-{
-    private readonly ChatAppContext _context;
-
-    public ChatController(ChatAppContext context)
-    {
-        _context = context;
-    }
-
-    [HttpGet("Chat/GetMessages/{roomId}")]
-    public IActionResult GetMessages(int roomId)
-    {
-        try
-        {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null)
-                return Unauthorized(new { error = "Session expired" });
-
-            var messages = _context.Messages
-                .Where(m => m.ChatRoomId == roomId)
-                .OrderBy(m => m.SentAt)
-                .Select(m => new
-                {
-                    MessageId = m.MessageId,
-                    SenderId = m.SenderId,
-                    Content = m.Content,
-                    SentAt = m.SentAt,
-                    SenderName = _context.Users
-                        .Where(u => u.UserId == m.SenderId)
-                        .Select(u => u.DisplayName)
-                        .FirstOrDefault()
-                })
-                .ToList();
-
-            return Json(messages);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new { error = ex.Message });
-        }
-    }
-}
-```
-
----
-
-### **GIAI ?O?N 5: X�Y D?NG UI (Ng�y 5-6)**
-
-#### **B??c 13: T?o Chat Interface**
-
-**Views/Home/Index.cshtml** - Xem file hi?n t?i trong project ?? c� full code.
-
-**Highlights:**
-- 2-column layout: Sidebar (chat list) + Chat area (messages)
-- SignalR client integration
-- Real-time message display
-- Search functionality
-- Responsive design
-
----
-
-### **GIAI ?O?N 6: DEBUGGING & OPTIMIZATION (Ng�y 6-7)**
-
-#### **V?n ?? 1: Tin nh?n bi?n m?t ngay sau khi g?i**
-
-**Nguy�n nh�n:**
-- JavaScript kh?i t?o `roomId = ""` thay v� `null`
-- Route parameter kh�ng bind ?�ng (default route `{id?}` kh�ng kh?p v?i parameter `roomId`)
-
-**Gi?i ph�p:**
-```javascript
-// FIX 1: JavaScript initialization
-const roomId = @(selectedRoomId.HasValue ? selectedRoomId.Value.ToString() : "null");
-
-// FIX 2: Add explicit route attribute
-[HttpGet("Chat/GetMessages/{roomId}")]
-public IActionResult GetMessages(int roomId) { ... }
-```
-
-#### **V?n ?? 2: Tin nh?n hi?n th? 2 l?n**
-
-**Nguy�n nh�n:**
-- Optimistic update (`addMessage()` ngay sau g?i)
-- SignalR broadcast c?ng g?i `ReceiveMessage()` ? duplicate
-
-**Gi?i ph�p:**
-```javascript
-// Lo?i b? optimistic update trong sendMessage()
-// Ch? d?a v�o SignalR ReceiveMessage event
-
-// Th�m duplicate detection
-const existingMessages = container.querySelectorAll('.message-bubble');
-for (let bubble of existingMessages) {
-    if (bubble.textContent === content) {
-        return; // Skip duplicate
-    }
-}
-```
-
-#### **V?n ?? 3: L?ch s? tin nh?n kh�ng load**
-
-**Nguy�n nh�n:**
-- `roomId = 0` ???c g?i ??n API
-- Query `WHERE ChatRoomId = 0` ? 0 k?t qu?
-
-**Gi?i ph�p:**
-- Fix route binding (nh? v?n ?? 1)
-- Th�m validation tr??c khi g?i API
-- Improved logging ?? debug
-
----
-
-## ?? H??ng D?n C�i ??t
-
-### **Y�u C?u H? Th?ng**
-- .NET 8.0 SDK
-- SQL Server (Express ho?c Developer)
-- Visual Studio 2022 ho?c VS Code
-- Tr�nh duy?t h? tr? WebSocket (Chrome, Edge, Firefox)
-
-### **C�c B??c C�i ??t**
-
-#### **1. Clone ho?c download project**
-```bash
-cd D:\YourPath\
-```
-
-#### **2. C?u h�nh Database Connection String**
-
-M? `appsettings.json` v� s?a connection string:
+Mở `appsettings.json` và sửa:
 ```json
 {
   "ConnectionStrings": {
@@ -890,26 +191,19 @@ M? `appsettings.json` v� s?a connection string:
 }
 ```
 
-**L?u �:** Thay `YOUR_SERVER_NAME` b?ng:
-- `(localdb)\\mssqllocaldb` - N?u d�ng LocalDB
-- `localhost\\SQLEXPRESS` - N?u d�ng SQL Server Express
-- `YOUR_PC_NAME\\SQLEXPRESS` - Ho?c t�n m�y c?a b?n
+**Lưu ý:** Thay `YOUR_SERVER_NAME` bằng:
+- `(localdb)\\mssqllocaldb` - LocalDB
+- `localhost\\SQLEXPRESS` - SQL Server Express
+- `YOUR_PC_NAME\\SQLEXPRESS` - Tên máy của bạn
 
 #### **3. Restore NuGet Packages**
 ```bash
-cd ChatApp
 dotnet restore
 ```
 
 #### **4. Apply Database Migrations**
 ```bash
-# T?o database v� tables
 dotnet ef database update
-```
-
-Ho?c ch?y trong Package Manager Console (Visual Studio):
-```powershell
-Update-Database
 ```
 
 #### **5. Run Application**
@@ -917,239 +211,90 @@ Update-Database
 dotnet run
 ```
 
-Ho?c nh?n **F5** trong Visual Studio.
+Hoặc nhấn **F5** trong Visual Studio.
 
-#### **6. M? tr�nh duy?t**
+#### **6. Mở trình duyệt**
 ```
 https://localhost:7013
-ho?c
-http://localhost:5219
 ```
 
-#### **7. T?o t�i kho?n v� test**
-1. Click **Register** ? T?o 2-3 t�i kho?n test
-2. Login v?i user 1
-3. Search v� start chat v?i user 2
-4. G?i tin nh?n
-5. Login user 2 ? tab kh�c ? Xem tin nh?n real-time
+#### **7. Tạo tài khoản và test**
+1. Click **Register** → Tạo 2-3 tài khoản
+2. Login với user 1
+3. Search và start chat với user 2
+4. Gửi tin nhắn
+5. Login user 2 ở tab khác → Xem tin nhắn real-time
 
 ---
 
-## ?? C�c V?n ?? ?� Gi?i Quy?t
+## 🐛 Các Vấn Đề Đã Giải Quyết
 
 ### **1. Route Parameter Binding Issue**
 
-**M� t?:** 
-API endpoint `/Chat/GetMessages/2` nh?n `roomId = 0` thay v� `2`
-
-**Root Cause:**
-```csharp
-// Default route pattern
-pattern: "{controller=Home}/{action=Index}/{id?}"
-
-// Method parameter name kh�ng kh?p
-public IActionResult GetMessages(int roomId) // ? t�n l� "roomId" kh�ng ph?i "id"
-```
+**Mô tả:** API endpoint `/Chat/GetMessages/2` nhận `roomId = 0` thay vì `2`
 
 **Fix:**
 ```csharp
-[HttpGet("Chat/GetMessages/{roomId}")] // ? Explicit route v?i t�n parameter ?�ng
+[HttpGet("Chat/GetMessages/{roomId}")]
 public IActionResult GetMessages(int roomId)
 ```
 
----
-
 ### **2. Message Disappearing After Send**
 
-**M� t?:** 
-Tin nh?n xu?t hi?n r?i bi?n m?t ngay l?p t?c
-
-**Root Cause:**
-```javascript
-// JavaScript nh?n roomId = "" (empty string)
-const roomId = "@(selectedRoomId?.ToString() ?? "")";
-
-// Khi reload: fetch(`/Chat/GetMessages/${roomId}`) 
-// ? URL: /Chat/GetMessages/ (kh�ng c� roomId)
-// ? Server nh?n roomId = 0
-// ? Query: WHERE ChatRoomId = 0
-// ? K?t qu?: 0 messages
-// ? UI clear v� hi?n th? "No messages"
-```
+**Mô tả:** Tin nhắn xuất hiện rồi biến mất ngay lập tức
 
 **Fix:**
 ```javascript
-// JavaScript nh?n roomId = null ho?c s? h?p l?
 const roomId = @(selectedRoomId.HasValue ? selectedRoomId.Value.ToString() : "null");
-
-// Validation tr??c khi g?i API
-if (!roomId || roomId === null || roomId <= 0) {
-    return; // Kh�ng g?i API v?i roomId invalid
-}
 ```
-
----
 
 ### **3. Duplicate Messages**
 
-**M� t?:** 
-Tin nh?n hi?n th? 2 l?n khi g?i
+**Mô tả:** Tin nhắn hiển thị 2 lần khi gửi
 
-**Root Cause:**
-```javascript
-// Optimistic update
-addMessage(displayName, message, false); // L?n 1
-
-// SignalR broadcast ??n T?T C? clients (k? c? ng??i g?i)
-connection.on("ReceiveMessage", (user, message) => {
-    addMessage(user, message, ...); // L?n 2
-});
-```
-
-**Fix:**
-```javascript
-// Lo?i b? optimistic update
-// Ch? d?a v�o SignalR ReceiveMessage
-
-// Th�m duplicate detection trong addMessage()
-const existingMessages = container.querySelectorAll('.message-bubble');
-for (let bubble of existingMessages) {
-    if (bubble.textContent === content) {
-        return; // Skip
-    }
-}
-```
+**Fix:** Loại bỏ optimistic update, chỉ dựa vào SignalR ReceiveMessage
 
 ---
 
-### **4. SignalR Connection Issues**
-
-**Fix:**
-```javascript
-// Th�m auto-reconnect
-const connection = new signalR.HubConnectionBuilder()
-    .withUrl("/chatHub")
-    .withAutomaticReconnect() // ?
-    .build();
-
-// Handle disconnection
-connection.onclose(() => {
-    setTimeout(startConnection, 5000); // Reconnect sau 5s
-});
-```
-
----
-
-## ?? API Endpoints
+## 📡 API Endpoints
 
 ### **Authentication**
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/Account/Register` | Hi?n th? form ??ng k� |
-| POST | `/Account/Register` | X? l� ??ng k� |
-| GET | `/Account/Login` | Hi?n th? form ??ng nh?p |
-| POST | `/Account/Login` | X? l� ??ng nh?p |
-| GET | `/Account/Logout` | ??ng xu?t |
+| GET | `/Account/Register` | Hiển thị form đăng ký |
+| POST | `/Account/Register` | Xử lý đăng ký |
+| GET | `/Account/Login` | Hiển thị form đăng nhập |
+| POST | `/Account/Login` | Xử lý đăng nhập |
+| GET | `/Account/Logout` | Đăng xuất |
 
 ### **Chat**
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/Home/Index?selectedRoomId={id}` | Trang chat ch�nh |
-| GET | `/Home/Index?searchQuery={query}` | T�m ki?m user |
-| POST | `/Home/StartChat` | T?o chat m?i |
-| GET | `/Chat/GetMessages/{roomId}` | L?y l?ch s? tin nh?n |
+| GET | `/Home/Index?selectedRoomId={id}` | Trang chat chính |
+| GET | `/Home/Index?searchQuery={query}` | Tìm kiếm user |
+| POST | `/Home/StartChat` | Tạo chat mới |
+| GET | `/Chat/GetMessages/{roomId}` | Lấy lịch sử tin nhắn |
 
 ### **SignalR Hub**
 | Method | Parameters | Description |
 |--------|-----------|-------------|
-| `SendMessage` | roomId, user, message | G?i tin nh?n |
-| `JoinRoom` | roomId | Tham gia ph�ng chat |
-| `LeaveRoom` | roomId | R?i ph�ng chat |
-| `ReceiveMessage` | user, message | Event nh?n tin nh?n (client) |
+| `SendMessage` | roomId, user, message | Gửi tin nhắn |
+| `JoinRoom` | roomId | Tham gia phòng chat |
+| `LeaveRoom` | roomId | Rời phòng chat |
+| `ReceiveMessage` | user, message | Event nhận tin nhắn (client) |
 
 ---
 
-## ?? Screenshots
-
-### **1. Register Page**
-```
-???????????????????????????????????
-?        REGISTER                 ?
-???????????????????????????????????
-? Username:    [____________]     ?
-? Password:    [____________]     ?
-? Display Name:[____________]     ?
-? Phone:       [____________]     ?
-?                                 ?
-?        [REGISTER BUTTON]        ?
-???????????????????????????????????
-```
-
-### **2. Chat Interface**
-```
-????????????????????????????????????????????????
-?  SIDEBAR   ?      CHAT AREA                  ?
-????????????????????????????????????????????????
-? Chats      ?  ?? Nguy?n V?n A    [Connected] ?
-? [?? Search]? ??????????????????????????????????
-?            ?                                  ?
-? ?? User A  ?  ?? Hello!                      ?
-?    Hello   ?  ?  (received)                  ?
-?            ?                                  ?
-? ?? User B  ?            ?? Hi there! ?????  ?
-?    Hi      ?            ? (sent)          ?  ?
-?            ?                                  ?
-?            ?  ?? How are you?                ?
-?            ?                                  ?
-?            ? ??????????????????????????????????
-?            ?  [Type a message...] [?]        ?
-????????????????????????????????????????????????
-```
-
----
-
-## ?? B�i H?c R�t Ra
-
-### **1. Route Binding trong ASP.NET Core**
-- Parameter name ph?i kh?p v?i route template
-- Ho?c d�ng explicit route attribute `[HttpGet("path/{param}")]`
-- Default route `{id?}` kh�ng t? ??ng bind sang `roomId`
-
-### **2. SignalR Best Practices**
-- Broadcast ??n T?T C? clients trong group (k? c? sender)
-- Kh�ng c?n optimistic update n?u d�ng SignalR
-- N�n c� duplicate detection
-- Implement auto-reconnect
-
-### **3. JavaScript Type Coercion**
-- `"" == 0` ? true (loose equality)
-- `null > 0` ? false
-- Lu�n validate input tr??c khi x? l�
-
-### **4. Entity Framework Tips**
-- D�ng `.AsNoTracking()` khi ch? ??c d? li?u
-- Eager loading v?i `.Include()` khi c?n related data
-- Projection v?i `.Select()` ?? gi?m data transfer
-
-### **5. Debugging Techniques**
-- Console.log ? nhi?u ?i?m trong lu?ng x? l�
-- Check network tab ?? xem HTTP requests
-- SignalR console logs (LogLevel.Information)
-- Database profiling (SQL Server Profiler)
-
----
-
-## ?? T?i ?u H�a Ti?p Theo
+## 🔧 Tối Ưu Hóa Tiếp Theo
 
 ### **Performance**
-- [ ] Implement message pagination (load 50 messages/page)
-- [ ] Add Redis cache cho recent chats
+- [ ] Message pagination (load 50 messages/page)
+- [ ] Redis cache cho recent chats
 - [ ] Optimize database indexes
-- [ ] Image compression cho avatars
 
 ### **Features**
-- [ ] Typing indicator ("User is typing...")
-- [ ] Read receipts (seen/delivered status)
+- [ ] Typing indicator
+- [ ] Read receipts
 - [ ] File/image sharing
 - [ ] Group chat support
 - [ ] Emoji picker
@@ -1159,28 +304,19 @@ connection.onclose(() => {
 - [ ] Input sanitization (XSS protection)
 - [ ] Rate limiting
 - [ ] CSRF token validation
-- [ ] Password strength requirements
 - [ ] Use bcrypt instead of SHA-256
-
-### **UX Improvements**
-- [ ] Notification sounds
-- [ ] Desktop notifications
-- [ ] Unread message count
-- [ ] Last seen online status
-- [ ] Message search
 
 ---
 
-## ?? T�i Li?u Tham Kh?o
+## 📚 Tài Liệu Tham Khảo
 
 - [ASP.NET Core Documentation](https://docs.microsoft.com/aspnet/core)
 - [SignalR Documentation](https://docs.microsoft.com/aspnet/core/signalr)
 - [Entity Framework Core](https://docs.microsoft.com/ef/core)
-- [SQL Server Documentation](https://docs.microsoft.com/sql)
 
 ---
 
-## ????? T�c Gi?
+## 👨‍💻 Tác Giả
 
 **Project:** Simple Chat Application  
 **Created:** November 2024  
@@ -1189,16 +325,10 @@ connection.onclose(() => {
 
 ---
 
-## ?? License
+## 📝 License
 
 This project is for educational purposes only.
 
 ---
 
-## ?? L?i C?m ?n
-
-C?m ?n GitHub Copilot ?� h? tr? debug v� optimize code! ??
-
----
-
-**Happy Coding! ????**
+**Happy Coding! 💻🎉**
