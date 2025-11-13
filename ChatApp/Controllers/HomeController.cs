@@ -91,27 +91,74 @@ namespace ChatApp.Controllers
         {
             var recentChats = (from rc in _context.RecentChats
                               join cr in _context.ChatRooms on rc.ChatRoomId equals cr.ChatRoomId
-                              join rm in _context.RoomMembers on cr.ChatRoomId equals rm.ChatRoomId
-                              join u in _context.Users on rm.UserId equals u.UserId
-                              where rc.UserId == userId && rm.UserId != userId
+                              where rc.UserId == userId
                               orderby rc.LastUpdated descending
-                              select new RecentChatViewModel
+                              select new
                               {
-                                  ChatRoomId = cr.ChatRoomId,
-                                  OtherUserId = u.UserId,
-                                  OtherUserName = u.Username,
-                                  OtherUserDisplayName = u.DisplayName,
-                                  LastMessage = _context.Messages
-                                      .Where(m => m.ChatRoomId == cr.ChatRoomId && m.MessageId == rc.LastMessageId)
-                                      .Select(m => m.Content)
-                                      .FirstOrDefault() ?? "Start a conversation",
-                                  LastUpdated = rc.LastUpdated,
-                                  IsOnline = false
+                                  ChatRoom = cr,
+                                  RecentChat = rc
                               })
                               .Take(20)
                               .ToList();
 
-            return recentChats;
+            var result = new List<RecentChatViewModel>();
+
+            foreach (var item in recentChats)
+            {
+                var chatRoom = item.ChatRoom;
+                var recentChat = item.RecentChat;
+
+                if (chatRoom.IsGroup)
+                {
+                    // Chat nhóm
+                    var memberCount = _context.RoomMembers
+                        .Count(rm => rm.ChatRoomId == chatRoom.ChatRoomId);
+
+                    result.Add(new RecentChatViewModel
+                    {
+                        ChatRoomId = chatRoom.ChatRoomId,
+                        OtherUserId = 0, // Không áp d?ng cho nhóm
+                        OtherUserName = chatRoom.RoomName,
+                        OtherUserDisplayName = $"{chatRoom.RoomName} ({memberCount} thành viên)",
+                        LastMessage = _context.Messages
+                            .Where(m => m.ChatRoomId == chatRoom.ChatRoomId && m.MessageId == recentChat.LastMessageId)
+                            .Select(m => m.Content)
+                            .FirstOrDefault() ?? "B?t ??u trò chuy?n",
+                        LastUpdated = recentChat.LastUpdated,
+                        IsOnline = false,
+                        IsGroup = true
+                    });
+                }
+                else
+                {
+                    // Chat 1-1 (gi? nguyên code c?)
+                    var otherMember = (from rm in _context.RoomMembers
+                                      join u in _context.Users on rm.UserId equals u.UserId
+                                      where rm.ChatRoomId == chatRoom.ChatRoomId && rm.UserId != userId
+                                      select u)
+                                      .FirstOrDefault();
+
+                    if (otherMember != null)
+                    {
+                        result.Add(new RecentChatViewModel
+                        {
+                            ChatRoomId = chatRoom.ChatRoomId,
+                            OtherUserId = otherMember.UserId,
+                            OtherUserName = otherMember.Username,
+                            OtherUserDisplayName = otherMember.DisplayName,
+                            LastMessage = _context.Messages
+                                .Where(m => m.ChatRoomId == chatRoom.ChatRoomId && m.MessageId == recentChat.LastMessageId)
+                                .Select(m => m.Content)
+                                .FirstOrDefault() ?? "B?t ??u trò chuy?n",
+                            LastUpdated = recentChat.LastUpdated,
+                            IsOnline = false,
+                            IsGroup = false
+                        });
+                    }
+                }
+            }
+
+            return result;
         }
 
         // POST: /Home/StartChat - Start a new chat with a user
@@ -193,6 +240,119 @@ namespace ChatApp.Controllers
 
             // Redirect to home with new room selected
             return RedirectToAction("Index", "Home", new { selectedRoomId = chatRoom.ChatRoomId });
+        }
+
+        // GET: /Home/GetAllUsers - L?y danh sách t?t c? users (tr? mình)
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var currentUserId = HttpContext.Session.GetInt32("UserId");
+            if (!currentUserId.HasValue)
+                return Json(new List<object>());
+
+            var users = await _context.Users
+                .Where(u => u.UserId != currentUserId.Value)
+                .Select(u => new
+                {
+                    userId = u.UserId,
+                    displayName = u.DisplayName,
+                    username = u.Username
+                })
+                .ToListAsync();
+
+            return Json(users);
+        }
+
+        // POST: /Home/CreateGroup - T?o nhóm chat m?i
+        [HttpPost]
+        public IActionResult CreateGroup([FromBody] CreateGroupRequest request)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
+            {
+                return Json(new { success = false, message = "Ch?a ??ng nh?p" });
+            }
+
+            var currentUserId = userId.Value;
+
+            if (string.IsNullOrWhiteSpace(request.GroupName))
+            {
+                return Json(new { success = false, message = "Tên nhóm không ???c ?? tr?ng" });
+            }
+
+            if (request.MemberIds == null || request.MemberIds.Count == 0)
+            {
+                return Json(new { success = false, message = "Ph?i ch?n ít nh?t 1 thành viên" });
+            }
+
+            try
+            {
+                // T?o ChatRoom m?i v?i IsGroup = true
+                var chatRoom = new ChatRoom
+                {
+                    RoomName = request.GroupName,
+                    IsGroup = true,
+                    CreatedByUserId = currentUserId,
+                    CreatedAt = DateTime.Now
+                };
+
+                _context.ChatRooms.Add(chatRoom);
+                _context.SaveChanges();
+
+                // Thêm ng??i t?o nhóm vào RoomMembers (v?i quy?n Admin)
+                _context.RoomMembers.Add(new RoomMember
+                {
+                    ChatRoomId = chatRoom.ChatRoomId,
+                    UserId = currentUserId,
+                    JoinedAt = DateTime.Now,
+                    IsAdmin = true
+                });
+
+                // Thêm các thành viên khác vào nhóm
+                foreach (var memberId in request.MemberIds)
+                {
+                    if (memberId != currentUserId) // Tránh thêm trùng
+                    {
+                        _context.RoomMembers.Add(new RoomMember
+                        {
+                            ChatRoomId = chatRoom.ChatRoomId,
+                            UserId = memberId,
+                            JoinedAt = DateTime.Now,
+                            IsAdmin = false
+                        });
+                    }
+                }
+
+                // T?o RecentChat cho ng??i t?o nhóm
+                _context.RecentChats.Add(new RecentChat
+                {
+                    UserId = currentUserId,
+                    ChatRoomId = chatRoom.ChatRoomId,
+                    LastUpdated = DateTime.Now
+                });
+
+                // T?o RecentChat cho các thành viên khác
+                foreach (var memberId in request.MemberIds)
+                {
+                    if (memberId != currentUserId)
+                    {
+                        _context.RecentChats.Add(new RecentChat
+                        {
+                            UserId = memberId,
+                            ChatRoomId = chatRoom.ChatRoomId,
+                            LastUpdated = DateTime.Now
+                        });
+                    }
+                }
+
+                _context.SaveChanges();
+
+                return Json(new { success = true, chatRoomId = chatRoom.ChatRoomId });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 
         // GET: /Home/Privacy

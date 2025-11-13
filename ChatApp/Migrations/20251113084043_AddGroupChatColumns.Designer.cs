@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ChatApp.Migrations
 {
     [DbContext(typeof(ChatAppContext))]
-    [Migration("20251106040556_AddEmailAndCreatedAtToUser")]
-    partial class AddEmailAndCreatedAtToUser
+    [Migration("20251113084043_AddGroupChatColumns")]
+    partial class AddGroupChatColumns
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,17 +27,21 @@ namespace ChatApp.Migrations
 
             modelBuilder.Entity("ChatApp.Models.ChatRoom", b =>
                 {
-                    b.Property<int>("RoomId")
+                    b.Property<int>("ChatRoomId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoomId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ChatRoomId"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("GroupAvatar")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsGroup")
                         .HasColumnType("bit");
@@ -47,7 +51,9 @@ namespace ChatApp.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.HasKey("RoomId");
+                    b.HasKey("ChatRoomId");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.ToTable("ChatRooms");
                 });
@@ -60,15 +66,12 @@ namespace ChatApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageId"));
 
+                    b.Property<int>("ChatRoomId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsRead")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("ReceiverId")
-                        .HasColumnType("int");
 
                     b.Property<int>("SenderId")
                         .HasColumnType("int");
@@ -78,44 +81,46 @@ namespace ChatApp.Migrations
 
                     b.HasKey("MessageId");
 
+                    b.HasIndex("ChatRoomId");
+
                     b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("ChatApp.Models.RecentChat", b =>
                 {
-                    b.Property<int>("RecentChatId")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecentChatId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("LastActivity")
-                        .HasColumnType("datetime2");
+                    b.Property<int>("ChatRoomId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("LastMessageId")
                         .HasColumnType("int");
 
-                    b.Property<int>("RoomId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UnreadCount")
-                        .HasColumnType("int");
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.HasKey("RecentChatId");
+                    b.HasKey("Id");
 
                     b.ToTable("RecentChats");
                 });
 
             modelBuilder.Entity("ChatApp.Models.RoomMember", b =>
                 {
-                    b.Property<int>("MemberId")
+                    b.Property<int>("RoomMemberId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MemberId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoomMemberId"));
+
+                    b.Property<int>("ChatRoomId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("bit");
@@ -123,13 +128,14 @@ namespace ChatApp.Migrations
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("RoomId")
-                        .HasColumnType("int");
-
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.HasKey("MemberId");
+                    b.HasKey("RoomMemberId");
+
+                    b.HasIndex("ChatRoomId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("RoomMembers");
                 });
@@ -150,14 +156,14 @@ namespace ChatApp.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -167,6 +173,51 @@ namespace ChatApp.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("ChatApp.Models.ChatRoom", b =>
+                {
+                    b.HasOne("ChatApp.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("ChatApp.Models.Message", b =>
+                {
+                    b.HasOne("ChatApp.Models.ChatRoom", null)
+                        .WithMany("messages")
+                        .HasForeignKey("ChatRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ChatApp.Models.RoomMember", b =>
+                {
+                    b.HasOne("ChatApp.Models.ChatRoom", "ChatRoom")
+                        .WithMany("RoomMembers")
+                        .HasForeignKey("ChatRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChatApp.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChatRoom");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ChatApp.Models.ChatRoom", b =>
+                {
+                    b.Navigation("RoomMembers");
+
+                    b.Navigation("messages");
                 });
 #pragma warning restore 612, 618
         }

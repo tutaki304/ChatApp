@@ -15,7 +15,7 @@ namespace ChatApp.Models
         [Required]
         public int ChatRoomId { get; set; } // Phòng chat nào
 
-        public int? LastMessageId { get; set; } // Tin nh?n cu?i cùng
+        public int? LastMessageId { get; set; } 
 
         public DateTime LastUpdated { get; set; } = DateTime.Now;
     }

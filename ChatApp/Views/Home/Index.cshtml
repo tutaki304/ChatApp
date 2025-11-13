@@ -112,7 +112,7 @@
             width: 56px;
             height: 56px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #00CCFF 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -325,6 +325,214 @@
         .debug-info.show {
             display: block;
         }
+
+        /* === STYLING CHO NHÓM CHAT === */
+        .group-badge {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        .group-chat {
+            font-weight: 500;
+        }
+        
+        .btn-create-group {
+            background: #28a745;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .btn-create-group i {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        /* ⭐ CSS CHO MODAL TẠO NHÓM */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .member-list h4 {
+            margin: 15px 0 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        #selectedCount {
+            color: #0084ff;
+            font-weight: bold;
+        }
+
+        #userCheckboxList {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        #userCheckboxList label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #userCheckboxList label:hover {
+            background: #f8f9fa;
+        }
+
+        #userCheckboxList input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #0084ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0073e6;
+        }
+
+        .btn-secondary {
+            background: #e4e6eb;
+            color: #050505;
+        }
+
+        .btn-secondary:hover {
+            background: #d8dadf;
+        }
+
+        .btn-create-group {
+            background: #0084ff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-create-group:hover {
+            background: #0073e6;
+        }
+
+        /* Icon cho nhóm trong sidebar */
+        .chat-item.group-chat .avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-size: 28px;
+        }
+
+        .group-badge {
+            background: #28a745;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
     </style>
 </head>
 <body>
@@ -355,6 +563,14 @@
 
             <!-- DANH SÁCH CHAT -->
             <div class="chat-list">
+                <!-- ⭐ THÊM NÚT TẠO NHÓM -->
+                <div class="chat-list-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #e4e6eb;">
+                    <h3 style="margin: 0; font-size: 16px; font-weight: 600;">Cuộc trò chuyện</h3>
+                    <button id="createGroupBtn" class="btn-create-group" title="Tạo nhóm mới">
+                        <i class="fas fa-users"></i> + Nhóm
+                    </button>
+                </div>
+
                 @if (!string.IsNullOrEmpty(searchQuery) && searchResults.Any())
                 {
                     <!-- NẾU ĐANG TÌM KIẾM: HIỂN THỊ KẾT QUẢ TÌM KIẾM -->
@@ -377,11 +593,28 @@
                     <!-- NẾU KHÔNG TÌM KIẾM: HIỂN THỊ CHAT GẦN ĐÂY -->
                     @foreach (var chat in recentChats)
                     {
-                        <a href="/Home/Index?selectedRoomId=@chat.ChatRoomId" 
-                           class="chat-item @(selectedRoomId == chat.ChatRoomId ? "active" : "")">
-                            <div class="avatar">@chat.OtherUserDisplayName.Substring(0, 1).ToUpper()</div>
+                        var cssClass = chat.IsGroup ? "chat-item group-chat" : "chat-item";
+                        cssClass += (selectedRoomId == chat.ChatRoomId ? " active" : "");
+                        
+                        <a href="/Home/Index?selectedRoomId=@chat.ChatRoomId" class="@cssClass">
+                            <div class="avatar">
+                                @if (chat.IsGroup)
+                                {
+                                    <span>👥</span>
+                                }
+                                else
+                                {
+                                    @chat.OtherUserDisplayName.Substring(0, 1).ToUpper()
+                                }
+                            </div>
                             <div class="chat-info">
-                                <div class="chat-name">@chat.OtherUserDisplayName</div>
+                                <div class="chat-name">
+                                    @chat.OtherUserDisplayName
+                                    @if (chat.IsGroup)
+                                    {
+                                        <span class="group-badge">Nhóm</span>
+                                    }
+                                </div>
                                 <div class="chat-message">@chat.LastMessage</div>
                             </div>
                         </a>
@@ -727,5 +960,161 @@
             }
         </div>
     </div>
+
+    <!-- ⭐ MODAL TẠO NHÓM -->
+    <div id="createGroupModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tạo Nhóm Chat Mới</h2>
+                <span class="close">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="groupNameInput">Tên nhóm:</label>
+                    <input type="text" id="groupNameInput" placeholder="Nhập tên nhóm..." class="form-control" />
+                </div>
+                
+                <div class="form-group">
+                    <label>Tìm kiếm thành viên:</label>
+                    <input type="text" id="memberSearchInput" placeholder="Tìm theo tên..." class="form-control" />
+                </div>
+                
+                <div id="memberSelection" class="member-list">
+                    <h4>Chọn thành viên: <span id="selectedCount">(0 người)</span></h4>
+                    <div id="userCheckboxList"></div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="confirmCreateGroup" class="btn-primary">Tạo Nhóm</button>
+                <button id="cancelCreateGroup" class="btn-secondary">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ⭐ JAVASCRIPT XỬ LÝ TẠO NHÓM -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('createGroupModal');
+        const createBtn = document.getElementById('createGroupBtn');
+        const closeBtn = document.querySelector('.close');
+        const cancelBtn = document.getElementById('cancelCreateGroup');
+        const confirmBtn = document.getElementById('confirmCreateGroup');
+        const memberSearchInput = document.getElementById('memberSearchInput');
+        
+        let allUsers = [];
+        
+        // Mở modal
+        createBtn.addEventListener('click', async () => {
+            try {
+                await loadAllUsers();
+                modal.style.display = 'block';
+            } catch (error) {
+                alert('Lỗi khi tải danh sách người dùng');
+            }
+        });
+        
+        // Đóng modal
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        cancelBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        // Click outside modal
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Load danh sách users
+        async function loadAllUsers() {
+            try {
+                const response = await fetch('/Home/GetAllUsers');
+                allUsers = await response.json();
+                renderUserList(allUsers);
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+        
+        // Hiển thị danh sách users
+        function renderUserList(users) {
+            const checkboxList = document.getElementById('userCheckboxList');
+            checkboxList.innerHTML = users.map(user => `
+                <label>
+                    <input type="checkbox" value="${user.userId}" data-name="${user.displayName}" />
+                    <div>
+                        <div style="font-weight: 600;">${user.displayName}</div>
+                        <div style="font-size: 12px; color: #65676b;">@@${user.username}</div>
+                    </div>
+                </label>
+            `).join('');
+            
+            // Cập nhật số lượng đã chọn
+            checkboxList.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedCount);
+            });
+        }
+        
+        // Tìm kiếm thành viên
+        memberSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allUsers.filter(u => 
+                u.displayName.toLowerCase().includes(query) ||
+                u.username.toLowerCase().includes(query)
+            );
+            renderUserList(filtered);
+        });
+        
+        // Cập nhật số lượng đã chọn
+        function updateSelectedCount() {
+            const selected = document.querySelectorAll('#userCheckboxList input:checked');
+            document.getElementById('selectedCount').textContent = `(${selected.length} người)`;
+        }
+        
+        // Xác nhận tạo nhóm
+        confirmBtn.addEventListener('click', async () => {
+            const groupName = document.getElementById('groupNameInput').value.trim();
+            const selectedMembers = Array.from(document.querySelectorAll('#userCheckboxList input:checked'))
+                .map(cb => parseInt(cb.value));
+            
+            if (!groupName) {
+                alert('Vui lòng nhập tên nhóm!');
+                return;
+            }
+            
+            if (selectedMembers.length === 0) {
+                alert('Vui lòng chọn ít nhất 1 thành viên!');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/Home/CreateGroup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ groupName, memberIds: selectedMembers })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Tạo nhóm thành công!');
+                    modal.style.display = 'none';
+                    // Redirect đến nhóm vừa tạo
+                    window.location.href = `/Home/Index?selectedRoomId=${result.chatRoomId}`;
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('Lỗi khi tạo nhóm: ' + error.message);
+            }
+        });
+    });
+    </script>
 </body>
 </html>

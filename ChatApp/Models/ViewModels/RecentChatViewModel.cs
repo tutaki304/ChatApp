@@ -11,5 +11,6 @@ namespace ChatApp.Models.ViewModels
         public string LastMessage { get; set; } = string.Empty;
         public DateTime LastUpdated { get; set; }
         public bool IsOnline { get; set; }
+        public bool IsGroup { get; set; }  // Thêm ?? phân bi?t chat nhóm và chat 1-1
     }
 }
