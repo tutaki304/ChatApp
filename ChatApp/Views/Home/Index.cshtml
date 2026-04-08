@@ -533,6 +533,39 @@
             font-size: 10px;
             margin-left: 5px;
         }
+
+        /* ⭐ CSS cho nút xóa nhóm */
+        .btn-delete-group {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #dc3545;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-delete-group:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-delete-group:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1116,5 +1149,77 @@
         });
     });
     </script>
+
+    <!-- ⭐ JAVASCRIPT XỬ LÝ XÓA NHÓM -->
+    @if (selectedChat != null && selectedChat.IsGroup)
+    {
+        <script>
+        (function() {
+            const deleteGroupRoomId = @selectedRoomId;
+            const isCurrentUserAdmin = @Html.Raw(ViewBag.IsCurrentUserAdmin?.ToString().ToLower() ?? "false");
+            
+            // Function xóa nhóm
+            async function deleteGroup() {
+                if (!isCurrentUserAdmin) {
+                    alert('❌ Bạn không có quyền xóa nhóm này!');
+                    return;
+                }
+
+                const confirmed = confirm('⚠️ BẠN CÓ CHẮC MUỐN XÓA NHÓM NÀY?\n\nTất cả tin nhắn và thành viên sẽ bị xóa vĩnh viễn!\nHành động này KHÔNG THỂ HOÀN TÁC!');
+                
+                if (!confirmed) return;
+
+                // Double confirm
+                const doubleConfirm = confirm('⚠️ XÁC NHẬN LẦN CUỐI:\n\nBạn THỰC SỰ muốn xóa nhóm này?');
+                
+                if (!doubleConfirm) return;
+
+                try {
+                    const response = await fetch('/Home/DeleteGroup', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chatRoomId: deleteGroupRoomId })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert('✅ Đã xóa nhóm thành công!');
+                        window.location.href = '/Home/Index';
+                    } else {
+                        alert('❌ Lỗi: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('❌ Lỗi khi xóa nhóm: ' + error.message);
+                }
+            }
+
+            // Thêm nút xóa nhóm vào header
+            document.addEventListener('DOMContentLoaded', function() {
+                if (isCurrentUserAdmin) {
+                    const chatHeader = document.querySelector('.chat-header');
+                    if (chatHeader) {
+                        // Tìm hoặc tạo container cho các action buttons
+                        let actionsContainer = chatHeader.querySelector('.chat-header-actions');
+                        if (!actionsContainer) {
+                            actionsContainer = document.createElement('div');
+                            actionsContainer.className = 'chat-header-actions';
+                            chatHeader.appendChild(actionsContainer);
+                        }
+
+                        // Nút xóa nhóm
+                        const deleteButton = document.createElement('button');
+                        deleteButton.className = 'btn-delete-group';
+                        deleteButton.innerHTML = '🗑️ Xóa Nhóm';
+                        deleteButton.title = 'Xóa nhóm chat này (Admin only)';
+                        deleteButton.onclick = deleteGroup;
+                        
+                        actionsContainer.appendChild(deleteButton);
+                    }
+                }
+            });
+        })();
+        </script>
+    }
 </body>
 </html>

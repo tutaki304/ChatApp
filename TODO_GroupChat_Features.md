@@ -15,6 +15,10 @@
 - [x] UI: Group badge display
 - [x] UI: Member count display
 - [x] Migration: AddGroupChatColumns
+- [x] API: DeleteGroup() - **NEW (13/11/2024)**
+- [x] UI: Delete Group button (admin only) - **NEW**
+- [x] Double confirmation before delete - **NEW**
+- [x] Check admin permissions (frontend + backend) - **NEW**
 
 ---
 

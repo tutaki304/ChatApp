@@ -19,5 +19,9 @@ namespace ChatApp.Models
         public string Content { get; set; } = string.Empty; // Nội dung tin nhắn
 
         public DateTime SentAt { get; set; } = DateTime.Now;
+
+        // ✅ Navigation properties
+        public ChatRoom? ChatRoom { get; set; }
+        public User? Sender { get; set; }
     }
 }

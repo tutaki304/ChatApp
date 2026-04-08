@@ -1,19 +1,19 @@
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace ChatApp.Models
 {
-    // Model cho RecentChat (Cu?c tr� chuy?n g?n ?�y)
+    // Model cho RecentChat (Cuộc trò chuyện gần đây)
     public class RecentChat
     {
         [Key]
         public int Id { get; set; }
 
         [Required]
-        public int UserId { get; set; } // User n�o
+        public int UserId { get; set; } // User nào
 
         [Required]
-        public int ChatRoomId { get; set; } // Ph�ng chat n�o
+        public int ChatRoomId { get; set; } // Phòng chat nào
 
         public int? LastMessageId { get; set; } 
 

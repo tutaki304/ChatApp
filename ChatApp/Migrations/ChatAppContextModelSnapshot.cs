@@ -80,6 +80,8 @@ namespace ChatApp.Migrations
 
                     b.HasIndex("ChatRoomId");
 
+                    b.HasIndex("SenderId");
+
                     b.ToTable("Messages");
                 });
 
@@ -104,6 +106,11 @@ namespace ChatApp.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ChatRoomId");
+
+                    b.HasIndex("UserId", "ChatRoomId")
+                        .IsUnique();
 
                     b.ToTable("RecentChats");
                 });
@@ -184,9 +191,34 @@ namespace ChatApp.Migrations
 
             modelBuilder.Entity("ChatApp.Models.Message", b =>
                 {
-                    b.HasOne("ChatApp.Models.ChatRoom", null)
+                    b.HasOne("ChatApp.Models.ChatRoom", "ChatRoom")
                         .WithMany("messages")
                         .HasForeignKey("ChatRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChatApp.Models.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ChatRoom");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("ChatApp.Models.RecentChat", b =>
+                {
+                    b.HasOne("ChatApp.Models.ChatRoom", null)
+                        .WithMany()
+                        .HasForeignKey("ChatRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChatApp.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -202,7 +234,7 @@ namespace ChatApp.Migrations
                     b.HasOne("ChatApp.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("ChatRoom");
